@@ -6,6 +6,7 @@ import logging
 from datetime import date, datetime, timedelta, timezone
 
 import aiohttp
+from homeassistant.util import ssl as ssl_util
 
 from .tariffs import TZ
 
@@ -29,7 +30,10 @@ def create_session() -> aiohttp.ClientSession:
     contacting DNS servers" until HA is restarted, while normal lookups work.
     """
     return aiohttp.ClientSession(
-        connector=aiohttp.TCPConnector(resolver=aiohttp.ThreadedResolver()),
+        connector=aiohttp.TCPConnector(
+            resolver=aiohttp.ThreadedResolver(),
+            ssl=ssl_util.get_default_context(),
+        ),
         timeout=aiohttp.ClientTimeout(total=60),
     )
 
